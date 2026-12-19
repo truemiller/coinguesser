@@ -5,6 +5,7 @@ const nextConfig = {
       {
         hostname: "s2.coinmarketcap.com",
         protocol: "https",
+        pathname: "/static/img/coins/128x128/*.png",
       },
     ],
   },
