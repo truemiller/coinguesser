@@ -6,6 +6,7 @@ import {
   Flag,
   Flame,
   Keyboard,
+  Share2,
   X,
   Zap,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export function Playing({
   onAnswer,
   onNext,
   onQuit,
+  onShare,
   reduced,
 }: {
   index: number;
@@ -36,6 +38,7 @@ export function Playing({
   onAnswer: (coin: Coin | null) => void;
   onNext: () => void;
   onQuit: () => void;
+  onShare?: () => void;
   reduced: boolean;
 }) {
   const [image, setImage] = useState<"loading" | "ready" | "failed">("loading");
@@ -211,6 +214,11 @@ export function Playing({
             </span>
           )}
         </div>
+        {onShare && (
+          <button type="button" className="text-button" onClick={onShare}>
+            <Share2 size={17} aria-hidden="true" /> Share result
+          </button>
+        )}
         {roundCount === null && (reveal || image === "failed") && (
           <button type="button" className="text-button quit" onClick={onQuit}>
             <Flag size={16} aria-hidden="true" /> End run

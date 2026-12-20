@@ -9,6 +9,7 @@ import {
   Coins,
   Flame,
   RotateCcw,
+  Share2,
   Trophy,
   VolumeX,
   X,
@@ -18,6 +19,7 @@ import { FaFire } from "react-icons/fa";
 
 import { GameSetup } from "@/components/GameSetup";
 import { Playing } from "@/components/Playing";
+import { ShareResult } from "@/components/ShareResult";
 import { WaitingToStart } from "@/components/WaitingToStart";
 import { type Coin } from "@/data/coins";
 import {
@@ -37,7 +39,9 @@ export default function Home() {
   const [sound, setSound] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialog, setDialog] = useState<"help" | "quit" | "setup">("help");
+  const [dialog, setDialog] = useState<"help" | "quit" | "setup" | "share">(
+    "help",
+  );
   const audio = useRef<AudioContext | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -63,6 +67,12 @@ export default function Home() {
         .map(({ name }) => name)
         .join(" · ")
     : MODES[run?.settings.mode ?? mode].title;
+  const result = run?.answers.length
+    ? {
+        correct: run.answers.filter((answer) => answer.points > 0).length,
+        played: run.answers.length,
+      }
+    : null;
   const nextRef = useRef(next);
   nextRef.current = next;
 
@@ -185,7 +195,7 @@ export default function Home() {
     answer(coin);
   }
 
-  function showDialog(kind: "help" | "quit" | "setup") {
+  function showDialog(kind: "help" | "quit" | "setup" | "share") {
     setDialog(kind);
     setDialogOpen(true);
     modal.current?.showModal();
@@ -271,6 +281,7 @@ export default function Home() {
                 onAnswer={guess}
                 onNext={next}
                 onQuit={() => showDialog("quit")}
+                onShare={result ? () => showDialog("share") : undefined}
                 reduced={reduced}
               />
             )}
@@ -298,8 +309,7 @@ export default function Home() {
                 <div className="results-stats">
                   <span>
                     <Check size={17} aria-hidden="true" />{" "}
-                    {run.answers.filter((item) => item.points > 0).length}/
-                    {run.rounds.length} correct
+                    {result?.correct ?? 0}/{run.rounds.length} correct
                   </span>
                   <span>
                     <Flame size={17} aria-hidden="true" /> {run.bestStreak} best
@@ -318,6 +328,15 @@ export default function Home() {
                     <ArrowLeft size={17} aria-hidden="true" /> Main menu
                   </button>
                 </div>
+                {result && (
+                  <button
+                    type="button"
+                    className="text-button result-share"
+                    onClick={() => showDialog("share")}
+                  >
+                    <Share2 size={17} aria-hidden="true" /> Share result
+                  </button>
+                )}
                 <details className="review">
                   <summary>Review answers</summary>
                   <ol>
@@ -371,7 +390,9 @@ export default function Home() {
         >
           <X size={20} aria-hidden="true" />
         </button>
-        {dialog === "setup" ? (
+        {dialog === "share" ? (
+          dialogOpen && result && <ShareResult result={result} />
+        ) : dialog === "setup" ? (
           <GameSetup
             mode={mode}
             onStart={(settings) => {
