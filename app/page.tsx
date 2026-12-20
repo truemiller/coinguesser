@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FaFire } from "react-icons/fa";
 
 import { Playing } from "@/components/Playing";
 import { WaitingToStart } from "@/components/WaitingToStart";
@@ -21,10 +22,13 @@ import { type Coin } from "@/data/coins";
 import { type Mode, MODES, ROUND_COUNT, useGame } from "@/hooks/useGameState";
 
 const soundKey = "coinguesser:sound";
+const autoAdvanceKey = "coinguesser:auto-advance";
 
 export default function Home() {
   const [mode, setMode] = useState<Mode>("classic");
   const [sound, setSound] = useState(false);
+  const [autoAdvance, setAutoAdvance] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [dialog, setDialog] = useState<"help" | "quit">("help");
   const audio = useRef<AudioContext | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
@@ -44,10 +48,19 @@ export default function Home() {
     quit,
   } = useGame();
   const stage = finished ? "results" : run ? `round-${run.index}` : "lobby";
+  const nextRef = useRef(next);
+  nextRef.current = next;
+
+  useEffect(() => {
+    if (!autoAdvance || !reveal || dialogOpen) return;
+    const timer = window.setTimeout(() => nextRef.current(), 1800);
+    return () => window.clearTimeout(timer);
+  }, [autoAdvance, reveal, dialogOpen]);
 
   useEffect(() => {
     try {
       setSound(localStorage.getItem(soundKey) === "on");
+      setAutoAdvance(localStorage.getItem(autoAdvanceKey) === "on");
     } catch {
       // Sound remains available for the current visit.
     }
@@ -93,7 +106,7 @@ export default function Home() {
         }
       } else if (
         reveal &&
-        event.key === "Enter" &&
+        (event.key === "Enter" || event.key === "Return") &&
         (!(target instanceof HTMLElement) ||
           !target.closest("a, button:not(.answer)"))
       ) {
@@ -127,6 +140,16 @@ export default function Home() {
     }
   }
 
+  function toggleAutoAdvance() {
+    const enabled = !autoAdvance;
+    setAutoAdvance(enabled);
+    try {
+      localStorage.setItem(autoAdvanceKey, enabled ? "on" : "off");
+    } catch {
+      // The setting remains available for the current visit.
+    }
+  }
+
   function toggleSound() {
     const enabled = !sound;
     setSound(enabled);
@@ -149,6 +172,7 @@ export default function Home() {
 
   function showDialog(kind: "help" | "quit") {
     setDialog(kind);
+    setDialogOpen(true);
     modal.current?.showModal();
   }
 
@@ -175,6 +199,18 @@ export default function Home() {
                 ).toLocaleString("en")}
               </strong>
             </div>
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Auto-advance"
+              aria-pressed={autoAdvance}
+              title={
+                autoAdvance ? "Disable auto-advance" : "Enable auto-advance"
+              }
+              onClick={toggleAutoAdvance}
+            >
+              <FaFire size={19} aria-hidden="true" />
+            </button>
             <button
               type="button"
               className="icon-button"
@@ -304,6 +340,7 @@ export default function Home() {
 
       <dialog
         ref={modal}
+        onClose={() => setDialogOpen(false)}
         className="dialog panel"
         aria-labelledby="dialog-title"
       >
@@ -329,8 +366,9 @@ export default function Home() {
                 correct answer in your current streak, up to 100 bonus points.
               </li>
               <li>
-                Press Enter after a reveal to advance. Your best score is saved
-                on this browser for each mode.
+                Press Enter after a reveal to advance, or enable auto-advance
+                with the flame button. Your best score is saved on this browser
+                for each mode.
               </li>
             </ol>
             <button
