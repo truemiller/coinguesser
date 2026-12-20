@@ -2,14 +2,25 @@
 
 import { useEffect, useReducer, useState } from "react";
 
+import CATEGORIES from "@/data/categories.json";
 import { type Coin, COINS } from "@/data/coins";
 
-export const ROUND_COUNT = 10;
+export { CATEGORIES };
+export const DEFAULT_ROUNDS = 10;
 export const MODES = {
   classic: { title: "Classic", description: "Bitcoin, Ethereum and more" },
   deep: { title: "Deep Cuts", description: "Explore the altcoin universe" },
 } as const;
 export type Mode = keyof typeof MODES;
+export type RunSettings = {
+  mode: Mode;
+  categories: string[];
+  roundCount: number;
+};
+
+export function isStandardRun({ categories, roundCount }: RunSettings) {
+  return categories.length === 0 && roundCount === DEFAULT_ROUNDS;
+}
 
 const classics = new Set(
   "BTC ETH USDT BNB SOL USDC XRP TON DOGE TRX ADA AVAX SHIB DOT LINK BCH NEAR MATIC LTC UNI DAI ICP XLM ETC ATOM XMR AAVE SUI APT FIL ARB OP ALGO HBAR VET LDO GRT SAND MANA THETA FTM EGLD CRV MKR CHZ EOS XTZ FLOW BAT ZEC DASH COMP CAKE ENJ 1INCH SNX ZIL PEPE RUNE STX IMX SEI BONK".split(
@@ -22,10 +33,36 @@ const uniqueCoins = [
 const classicCoins = uniqueCoins.filter((coin) => classics.has(coin.symbol));
 const deepCoins = uniqueCoins.filter((coin) => !classics.has(coin.symbol));
 
+const coinsById = new Map(
+  uniqueCoins.map((coin) => [
+    Number(coin.logoSrc.split("/").at(-1)?.replace(".png", "")),
+    coin,
+  ]),
+);
+
+export function getCoinPool(mode: Mode, categories: readonly string[]) {
+  const ids = new Set(
+    CATEGORIES.filter(({ slug }) => categories.includes(slug)).flatMap(
+      ({ ids }) => ids,
+    ),
+  );
+  const pool = categories.length
+    ? [...ids].flatMap((id) => {
+        const coin = coinsById.get(id);
+        return coin ? [coin] : [];
+      })
+    : mode === "classic"
+      ? classicCoins
+      : deepCoins;
+  return [
+    ...new Map(pool.map((coin) => [coin.name.toLowerCase(), coin])).values(),
+  ];
+}
+
 type Round = { coin: Coin; options: Coin[] };
 type Reveal = { choice: Coin | null; points: number };
 type Run = {
-  mode: Mode;
+  settings: RunSettings;
   rounds: Round[];
   index: number;
   answers: Reveal[];
@@ -36,7 +73,7 @@ type Run = {
 type Records = Record<Mode, number>;
 
 type Action =
-  | { type: "start"; mode: Mode; rounds: Round[] }
+  | { type: "start"; settings: RunSettings; rounds: Round[] }
   | { type: "answer"; round: Round; choice: Coin | null }
   | { type: "next"; round: Round }
   | { type: "quit" };
@@ -50,10 +87,9 @@ function shuffle<T>(items: readonly T[]) {
   return result;
 }
 
-function makeRounds(mode: Mode) {
-  const pool = mode === "classic" ? classicCoins : deepCoins;
+function makeRounds(pool: Coin[], roundCount: number) {
   return shuffle(pool)
-    .slice(0, ROUND_COUNT)
+    .slice(0, roundCount)
     .map((coin) => {
       const names = new Set([coin.name.toLowerCase()]);
       const distractors = shuffle(pool)
@@ -72,7 +108,7 @@ function updateRun(run: Run | null, action: Action): Run | null {
   if (action.type === "quit") return null;
   if (action.type === "start") {
     return {
-      mode: action.mode,
+      settings: action.settings,
       rounds: action.rounds,
       index: 0,
       answers: [],
@@ -132,9 +168,18 @@ export function useGame() {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  const start = (mode: Mode) => {
+  const start = (settings: RunSettings) => {
+    const pool = getCoinPool(settings.mode, settings.categories);
+    const { roundCount } = settings;
+    if (
+      pool.length < 4 ||
+      !Number.isInteger(roundCount) ||
+      roundCount < 1 ||
+      roundCount > pool.length
+    )
+      return;
     setRecordBroken(false);
-    dispatch({ type: "start", mode, rounds: makeRounds(mode) });
+    dispatch({ type: "start", settings, rounds: makeRounds(pool, roundCount) });
   };
 
   const answer = (choice: Coin | null) => {
@@ -143,11 +188,18 @@ export function useGame() {
 
   const next = () => {
     if (!run || !round || !reveal) return;
-    if (run.index === run.rounds.length - 1) {
+    if (run.index === run.rounds.length - 1 && isStandardRun(run.settings)) {
       const saved = readRecords();
-      const previousBest = Math.max(records[run.mode], saved[run.mode]);
+      const previousBest = Math.max(
+        records[run.settings.mode],
+        saved[run.settings.mode],
+      );
       if (run.score > previousBest) {
-        const updated = { ...saved, ...records, [run.mode]: run.score };
+        const updated = {
+          ...saved,
+          ...records,
+          [run.settings.mode]: run.score,
+        };
         const merged = {
           classic: Math.max(saved.classic, updated.classic),
           deep: Math.max(saved.deep, updated.deep),

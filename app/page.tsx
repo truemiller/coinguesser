@@ -16,10 +16,18 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { FaFire } from "react-icons/fa";
 
+import { GameSetup } from "@/components/GameSetup";
 import { Playing } from "@/components/Playing";
 import { WaitingToStart } from "@/components/WaitingToStart";
 import { type Coin } from "@/data/coins";
-import { type Mode, MODES, ROUND_COUNT, useGame } from "@/hooks/useGameState";
+import {
+  CATEGORIES,
+  isStandardRun,
+  type Mode,
+  MODES,
+  type RunSettings,
+  useGame,
+} from "@/hooks/useGameState";
 
 const soundKey = "coinguesser:sound";
 const autoAdvanceKey = "coinguesser:auto-advance";
@@ -29,7 +37,7 @@ export default function Home() {
   const [sound, setSound] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialog, setDialog] = useState<"help" | "quit">("help");
+  const [dialog, setDialog] = useState<"help" | "quit" | "setup">("help");
   const audio = useRef<AudioContext | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
@@ -48,6 +56,12 @@ export default function Home() {
     quit,
   } = useGame();
   const stage = finished ? "results" : run ? `round-${run.index}` : "lobby";
+  const showScore = run && (!finished || !isStandardRun(run.settings));
+  const runLabel = run?.settings.categories.length
+    ? CATEGORIES.filter(({ slug }) => run.settings.categories.includes(slug))
+        .map(({ name }) => name)
+        .join(" · ")
+    : MODES[run?.settings.mode ?? mode].title;
   const nextRef = useRef(next);
   nextRef.current = next;
 
@@ -159,9 +173,9 @@ export default function Home() {
     } catch {}
   }
 
-  function begin(selected: Mode) {
+  function begin(settings: RunSettings) {
     if (sound) playSound([330, 440, 660]);
-    start(selected);
+    start(settings);
   }
 
   function guess(coin: Coin | null) {
@@ -170,7 +184,7 @@ export default function Home() {
     answer(coin);
   }
 
-  function showDialog(kind: "help" | "quit") {
+  function showDialog(kind: "help" | "quit" | "setup") {
     setDialog(kind);
     setDialogOpen(true);
     modal.current?.showModal();
@@ -191,11 +205,11 @@ export default function Home() {
           <div className="header-controls">
             <div className="stat-pill">
               <Trophy size={16} aria-hidden="true" />
-              <span>{run && !finished ? "SCORE" : "BEST"}</span>
+              <span>{showScore ? "SCORE" : "BEST"}</span>
               <strong aria-live="polite">
-                {(run && !finished
+                {(showScore
                   ? run.score
-                  : records[run?.mode ?? mode]
+                  : records[run?.settings.mode ?? mode]
                 ).toLocaleString("en")}
               </strong>
             </div>
@@ -241,7 +255,7 @@ export default function Home() {
               <WaitingToStart
                 mode={mode}
                 onMode={setMode}
-                onStart={() => begin(mode)}
+                onStart={() => showDialog("setup")}
                 onHelp={() => showDialog("help")}
                 reduced={reduced}
               />
@@ -249,6 +263,7 @@ export default function Home() {
             {run && round && (
               <Playing
                 index={run.index}
+                roundCount={run.rounds.length}
                 round={round}
                 reveal={reveal}
                 streak={run.streak}
@@ -272,7 +287,7 @@ export default function Home() {
                   <Trophy size={30} aria-hidden="true" />
                 </motion.div>
                 <p className="eyebrow">
-                  {MODES[run.mode].title.toUpperCase()} ·{" "}
+                  {runLabel.toUpperCase()} ·{" "}
                   {recordBroken ? "NEW PERSONAL BEST" : "RUN COMPLETE"}
                 </p>
                 <h1 id="results-title" tabIndex={-1}>
@@ -282,7 +297,7 @@ export default function Home() {
                   <span>
                     <Check size={17} aria-hidden="true" />{" "}
                     {run.answers.filter((item) => item.points > 0).length}/
-                    {ROUND_COUNT} correct
+                    {run.rounds.length} correct
                   </span>
                   <span>
                     <Flame size={17} aria-hidden="true" /> {run.bestStreak} best
@@ -293,7 +308,7 @@ export default function Home() {
                   <button
                     type="button"
                     className="primary"
-                    onClick={() => begin(run.mode)}
+                    onClick={() => begin(run.settings)}
                   >
                     <RotateCcw size={18} aria-hidden="true" /> Play again
                   </button>
@@ -341,7 +356,9 @@ export default function Home() {
       <dialog
         ref={modal}
         onClose={() => setDialogOpen(false)}
-        className="dialog panel"
+        className={
+          dialog === "setup" ? "dialog panel setup-dialog" : "dialog panel"
+        }
         aria-labelledby="dialog-title"
       >
         <button
@@ -352,7 +369,15 @@ export default function Home() {
         >
           <X size={20} aria-hidden="true" />
         </button>
-        {dialog === "help" ? (
+        {dialog === "setup" ? (
+          <GameSetup
+            mode={mode}
+            onStart={(settings) => {
+              modal.current?.close();
+              begin(settings);
+            }}
+          />
+        ) : dialog === "help" ? (
           <>
             <CircleHelp className="dialog-icon" size={28} aria-hidden="true" />
             <h2 id="dialog-title">How to play</h2>
@@ -367,8 +392,8 @@ export default function Home() {
               </li>
               <li>
                 Press Enter after a reveal to advance, or enable auto-advance
-                with the flame button. Your best score is saved on this browser
-                for each mode.
+                with the flame button. Personal bests are saved for standard
+                10-round runs in each mode.
               </li>
             </ol>
             <button

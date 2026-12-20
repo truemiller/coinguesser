@@ -13,13 +13,13 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { type Coin } from "@/data/coins";
-import { ROUND_COUNT } from "@/hooks/useGameState";
 
 type Round = { coin: Coin; options: Coin[] };
 type Reveal = { choice: Coin | null; points: number };
 
 export function Playing({
   index,
+  roundCount,
   round,
   reveal,
   streak,
@@ -29,6 +29,7 @@ export function Playing({
   reduced,
 }: {
   index: number;
+  roundCount: number;
   round: Round;
   reveal?: Reveal;
   streak: number;
@@ -51,26 +52,35 @@ export function Playing({
     <section className="play panel" aria-labelledby="round-title">
       <div className="round-track">
         <span className="eyebrow">
-          ROUND <b>{String(index + 1).padStart(2, "0")}</b> / {ROUND_COUNT}
+          ROUND <b>{String(index + 1).padStart(2, "0")}</b> / {roundCount}
         </span>
-        <ol
-          className="progress"
-          aria-label={`${index + Number(!!reveal)} of ${ROUND_COUNT} answered`}
-        >
-          {Array.from({ length: ROUND_COUNT }, (_, step) => (
-            <li
-              key={step}
-              aria-hidden="true"
-              className={
-                step < index || (step === index && reveal)
-                  ? "done"
-                  : step === index
-                    ? "current"
-                    : ""
-              }
-            />
-          ))}
-        </ol>
+        {roundCount > 20 ? (
+          <progress
+            className="round-meter"
+            value={index + Number(!!reveal)}
+            max={roundCount}
+            aria-label="Rounds answered"
+          />
+        ) : (
+          <ol
+            className="progress"
+            aria-label={`${index + Number(!!reveal)} of ${roundCount} answered`}
+          >
+            {Array.from({ length: roundCount }, (_, step) => (
+              <li
+                key={step}
+                aria-hidden="true"
+                className={
+                  step < index || (step === index && reveal)
+                    ? "done"
+                    : step === index
+                      ? "current"
+                      : ""
+                }
+              />
+            ))}
+          </ol>
+        )}
         <span className="streak">
           <Flame size={17} aria-hidden="true" /> {streak} streak
         </span>
@@ -202,7 +212,7 @@ export function Playing({
         </div>
         {reveal ? (
           <button type="button" className="primary next" onClick={onNext}>
-            {index === ROUND_COUNT - 1 ? "See results" : "Next coin"}{" "}
+            {index === roundCount - 1 ? "See results" : "Next coin"}{" "}
             <ArrowRight size={19} aria-hidden="true" />
           </button>
         ) : image === "failed" ? (

@@ -10,7 +10,7 @@ import {
   Zap,
 } from "lucide-react";
 
-import { type Mode, MODES, ROUND_COUNT } from "@/hooks/useGameState";
+import { type Mode, MODES } from "@/hooks/useGameState";
 
 export function WaitingToStart({
   mode,
@@ -38,7 +38,7 @@ export function WaitingToStart({
           </h1>
           <p className="intro">
             From Bitcoin to altcoins, put your crypto knowledge to the test.
-            Four choices, {ROUND_COUNT} rounds.
+            Four choices per logo.
           </p>
           <div className="hero-actions">
             <motion.button
@@ -91,7 +91,7 @@ export function WaitingToStart({
         </div>
         <div className="hero-rail">
           <span>
-            <Layers3 size={15} aria-hidden="true" /> {ROUND_COUNT} ROUNDS
+            <Layers3 size={15} aria-hidden="true" /> CUSTOM ROUNDS
           </span>
           <span>
             <Zap size={15} aria-hidden="true" /> STREAK BONUSES
