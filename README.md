@@ -21,4 +21,4 @@ Use `pnpm lint` for lint checks and `pnpm build` before `pnpm start` to serve a 
 
 Built with Next.js, TypeScript and Framer Motion. Coin logos and catalogue data are sourced from [CoinMarketCap](https://coinmarketcap.com).
 
-Refresh the category snapshot with `node scripts/refresh-categories.mjs`. It matches coins from CoinMarketCap category listings to the game's logo catalogue by CoinMarketCap ID.
+Expand the logo catalogue with `node scripts/expand-coins.mjs`, then run `node scripts/refresh-categories.mjs` to refresh category membership from CoinMarketCap. The first script checks each new logo URL, and both scripts preserve the existing catalogue.

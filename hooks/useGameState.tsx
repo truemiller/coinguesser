@@ -22,16 +22,25 @@ export function isStandardRun({ categories, roundCount }: RunSettings) {
   return categories.length === 0 && roundCount === DEFAULT_ROUNDS;
 }
 
-const classics = new Set(
-  "BTC ETH USDT BNB SOL USDC XRP TON DOGE TRX ADA AVAX SHIB DOT LINK BCH NEAR MATIC LTC UNI DAI ICP XLM ETC ATOM XMR AAVE SUI APT FIL ARB OP ALGO HBAR VET LDO GRT SAND MANA THETA FTM EGLD CRV MKR CHZ EOS XTZ FLOW BAT ZEC DASH COMP CAKE ENJ 1INCH SNX ZIL PEPE RUNE STX IMX SEI BONK".split(
-    " ",
-  ),
-);
+const classicIds = new Set([
+  1, 1027, 825, 1839, 5426, 3408, 52, 11419, 74, 1958, 2010, 5805, 5994, 1831,
+  1975, 4943, 2, 3890, 6535, 7083, 8916, 24478, 21794, 328, 512, 1321, 20947,
+  4847, 2280, 4642, 3077, 11841, 7278, 3794, 1518, 10603, 11840, 6719, 4157,
+  23095, 2416, 3513, 4030, 8000, 23149, 4558, 1765, 6892, 1437, 2011, 6210,
+  1966, 4066, 2586, 7186, 6538, 5692, 8104, 131, 2469, 1697, 2130,
+]);
 const uniqueCoins = [
   ...new Map(COINS.map((coin) => [coin.logoSrc, coin])).values(),
 ];
-const classicCoins = uniqueCoins.filter((coin) => classics.has(coin.symbol));
-const deepCoins = uniqueCoins.filter((coin) => !classics.has(coin.symbol));
+const classicCoins = uniqueCoins.filter((coin) =>
+  classicIds.has(Number(coin.logoSrc.split("/").at(-1)?.replace(".png", ""))),
+);
+const deepCoins = uniqueCoins.filter(
+  (coin) =>
+    !classicIds.has(
+      Number(coin.logoSrc.split("/").at(-1)?.replace(".png", "")),
+    ),
+);
 
 const coinsById = new Map(
   uniqueCoins.map((coin) => [
