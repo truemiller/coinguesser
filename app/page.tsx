@@ -54,6 +54,7 @@ export default function Home() {
     answer,
     next,
     quit,
+    finish,
   } = useGame();
   const stage = finished ? "results" : run ? `round-${run.index}` : "lobby";
   const showScore = run && (!finished || !isStandardRun(run.settings));
@@ -263,7 +264,7 @@ export default function Home() {
             {run && round && (
               <Playing
                 index={run.index}
-                roundCount={run.rounds.length}
+                roundCount={run.settings.roundCount}
                 round={round}
                 reveal={reveal}
                 streak={run.streak}
@@ -287,6 +288,7 @@ export default function Home() {
                   <Trophy size={30} aria-hidden="true" />
                 </motion.div>
                 <p className="eyebrow">
+                  {run.settings.roundCount === null ? "ENDLESS · " : ""}
                   {runLabel.toUpperCase()} ·{" "}
                   {recordBroken ? "NEW PERSONAL BEST" : "RUN COMPLETE"}
                 </p>
@@ -322,7 +324,7 @@ export default function Home() {
                     {run.rounds.map(({ coin }, i) => {
                       const result = run.answers[i];
                       return (
-                        <li key={coin.logoSrc}>
+                        <li key={i}>
                           <span>
                             <strong>{coin.name}</strong>
                             <small>{coin.symbol}</small>
@@ -407,7 +409,11 @@ export default function Home() {
         ) : (
           <>
             <h2 id="dialog-title">End this run?</h2>
-            <p>Your current score will be lost.</p>
+            <p>
+              {run?.settings.roundCount === null
+                ? "End the run and see your results?"
+                : "Your current score will be lost."}
+            </p>
             <div className="hero-actions">
               <button
                 type="button"
@@ -421,7 +427,8 @@ export default function Home() {
                 className="text-button"
                 onClick={() => {
                   modal.current?.close();
-                  quit();
+                  if (run?.settings.roundCount === null) finish();
+                  else quit();
                 }}
               >
                 End run

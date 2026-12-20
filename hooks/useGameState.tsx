@@ -15,7 +15,7 @@ export type Mode = keyof typeof MODES;
 export type RunSettings = {
   mode: Mode;
   categories: string[];
-  roundCount: number;
+  roundCount: number | null;
 };
 
 export function isStandardRun({ categories, roundCount }: RunSettings) {
@@ -69,13 +69,15 @@ type Run = {
   score: number;
   streak: number;
   bestStreak: number;
+  finished: boolean;
 };
 type Records = Record<Mode, number>;
 
 type Action =
   | { type: "start"; settings: RunSettings; rounds: Round[] }
   | { type: "answer"; round: Round; choice: Coin | null }
-  | { type: "next"; round: Round }
+  | { type: "next"; round: Round; moreRounds?: Round[] }
+  | { type: "finish" }
   | { type: "quit" };
 
 function shuffle<T>(items: readonly T[]) {
@@ -106,6 +108,14 @@ function makeRounds(pool: Coin[], roundCount: number) {
 
 function updateRun(run: Run | null, action: Action): Run | null {
   if (action.type === "quit") return null;
+  if (action.type === "finish") {
+    if (!run || run.settings.roundCount !== null || run.finished) return run;
+    return {
+      ...run,
+      rounds: run.rounds.slice(0, run.answers.length),
+      finished: true,
+    };
+  }
   if (action.type === "start") {
     return {
       settings: action.settings,
@@ -115,13 +125,23 @@ function updateRun(run: Run | null, action: Action): Run | null {
       score: 0,
       streak: 0,
       bestStreak: 0,
+      finished: false,
     };
   }
-  if (!run || run.rounds[run.index] !== action.round) return run;
+  if (!run || run.finished || run.rounds[run.index] !== action.round)
+    return run;
 
   const revealed = run.answers.length > run.index;
   if (action.type === "next") {
-    return revealed ? { ...run, index: run.index + 1 } : run;
+    return revealed
+      ? {
+          ...run,
+          index: run.index + 1,
+          rounds: action.moreRounds
+            ? [...run.rounds, ...action.moreRounds]
+            : run.rounds,
+        }
+      : run;
   }
   if (revealed) return run;
 
@@ -157,9 +177,9 @@ export function useGame() {
   const [run, dispatch] = useReducer(updateRun, null);
   const [records, setRecords] = useState(emptyRecords);
   const [recordBroken, setRecordBroken] = useState(false);
-  const round = run?.rounds[run.index];
-  const reveal = run?.answers[run.index];
-  const finished = !!run && !round;
+  const round = run?.finished ? undefined : run?.rounds[run.index];
+  const reveal = run?.finished ? undefined : run?.answers[run.index];
+  const finished = !!run && (run.finished || !round);
 
   useEffect(() => {
     const sync = () => setRecords(readRecords());
@@ -173,13 +193,18 @@ export function useGame() {
     const { roundCount } = settings;
     if (
       pool.length < 4 ||
-      !Number.isInteger(roundCount) ||
-      roundCount < 1 ||
-      roundCount > pool.length
+      (roundCount !== null &&
+        (!Number.isInteger(roundCount) ||
+          roundCount < 1 ||
+          roundCount > pool.length))
     )
       return;
     setRecordBroken(false);
-    dispatch({ type: "start", settings, rounds: makeRounds(pool, roundCount) });
+    dispatch({
+      type: "start",
+      settings,
+      rounds: makeRounds(pool, roundCount ?? pool.length),
+    });
   };
 
   const answer = (choice: Coin | null) => {
@@ -213,7 +238,18 @@ export function useGame() {
         }
       }
     }
-    dispatch({ type: "next", round });
+    let moreRounds: Round[] | undefined;
+    if (
+      run.settings.roundCount === null &&
+      run.index === run.rounds.length - 1
+    ) {
+      const pool = getCoinPool(run.settings.mode, run.settings.categories);
+      moreRounds = makeRounds(pool, pool.length);
+      if (moreRounds[0].coin === round.coin) {
+        [moreRounds[0], moreRounds[1]] = [moreRounds[1], moreRounds[0]];
+      }
+    }
+    dispatch({ type: "next", round, moreRounds });
   };
 
   return {
@@ -227,5 +263,6 @@ export function useGame() {
     answer,
     next,
     quit: () => dispatch({ type: "quit" }),
+    finish: () => dispatch({ type: "finish" }),
   };
 }

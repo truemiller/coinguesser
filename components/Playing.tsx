@@ -29,7 +29,7 @@ export function Playing({
   reduced,
 }: {
   index: number;
-  roundCount: number;
+  roundCount: number | null;
   round: Round;
   reveal?: Reveal;
   streak: number;
@@ -52,9 +52,10 @@ export function Playing({
     <section className="play panel" aria-labelledby="round-title">
       <div className="round-track">
         <span className="eyebrow">
-          ROUND <b>{String(index + 1).padStart(2, "0")}</b> / {roundCount}
+          ROUND <b>{String(index + 1).padStart(2, "0")}</b>{" "}
+          {roundCount === null ? "· ENDLESS" : `/ ${roundCount}`}
         </span>
-        {roundCount > 20 ? (
+        {roundCount === null ? null : roundCount > 20 ? (
           <progress
             className="round-meter"
             value={index + Number(!!reveal)}
@@ -210,9 +211,16 @@ export function Playing({
             </span>
           )}
         </div>
+        {roundCount === null && (reveal || image === "failed") && (
+          <button type="button" className="text-button quit" onClick={onQuit}>
+            <Flag size={16} aria-hidden="true" /> End run
+          </button>
+        )}
         {reveal ? (
           <button type="button" className="primary next" onClick={onNext}>
-            {index === roundCount - 1 ? "See results" : "Next coin"}{" "}
+            {roundCount !== null && index === roundCount - 1
+              ? "See results"
+              : "Next coin"}{" "}
             <ArrowRight size={19} aria-hidden="true" />
           </button>
         ) : image === "failed" ? (

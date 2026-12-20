@@ -345,3 +345,6 @@ h1:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+.endless-option span { display: grid; gap: 3px; }
+.endless-option small { color: var(--muted); font-size: 12px; }
