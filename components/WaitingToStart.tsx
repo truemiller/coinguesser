@@ -33,8 +33,8 @@ export function WaitingToStart({
             <Zap size={13} fill="currentColor" /> THE CRYPTO LOGO ARCADE
           </p>
           <h1 id="hero-title" tabIndex={-1}>
-            Guess <br />
-            the <em>crypto.</em>
+            Guess the <br />
+            <em>crypto.</em>
           </h1>
           <p className="intro">
             From Bitcoin to altcoins, put your crypto knowledge to the test.
