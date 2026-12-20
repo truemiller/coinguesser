@@ -321,8 +321,8 @@ export default function Home() {
             <h2 id="dialog-title">How to play</h2>
             <ol>
               <li>
-                Pick the coin that matches each logo. Tap an answer or press
-                1–4.
+                Pick the crypto project that matches each logo. Tap an answer or
+                press 1–4.
               </li>
               <li>
                 Earn 100 points per correct answer, plus 25 for each previous

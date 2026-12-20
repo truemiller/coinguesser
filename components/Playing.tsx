@@ -78,7 +78,7 @@ export function Playing({
       <div className="question">
         <div className="question-grid" aria-hidden="true" />
         <h1 id="round-title" tabIndex={-1}>
-          Which coin is this?
+          Which crypto is this?
         </h1>
         <motion.div
           className="logo-medallion"

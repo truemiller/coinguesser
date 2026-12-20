@@ -34,11 +34,11 @@ export function WaitingToStart({
           </p>
           <h1 id="hero-title" tabIndex={-1}>
             Guess <br />
-            the <em>coin.</em>
+            the <em>crypto.</em>
           </h1>
           <p className="intro">
-            One logo. Four choices. See how many crypto coins you can name in{" "}
-            {ROUND_COUNT} rounds.
+            From Bitcoin to altcoins, put your crypto knowledge to the test.
+            Four choices, {ROUND_COUNT} rounds.
           </p>
           <div className="hero-actions">
             <motion.button
@@ -64,6 +64,15 @@ export function WaitingToStart({
           <Star className="art-star star-bottom" />
           <span className="art-plus plus-top">+</span>
           <span className="art-plus plus-bottom">+</span>
+          <span className="crypto-chip crypto-chip-bitcoin">
+            ₿ <small>BTC</small>
+          </span>
+          <span className="crypto-chip crypto-chip-ethereum">
+            Ξ <small>ETH</small>
+          </span>
+          <span className="crypto-chip crypto-chip-solana">
+            ◎ <small>SOL</small>
+          </span>
           <motion.div
             className="coin-stack"
             animate={reduced ? { y: 0 } : { y: [0, -10, 0], rotate: [0, 3, 0] }}

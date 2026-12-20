@@ -6,8 +6,8 @@ import { type Coin, COINS } from "@/data/coins";
 
 export const ROUND_COUNT = 10;
 export const MODES = {
-  classic: { title: "Classic", description: "The usual suspects" },
-  deep: { title: "Deep Cuts", description: "Beyond the biggest names" },
+  classic: { title: "Classic", description: "Bitcoin, Ethereum and more" },
+  deep: { title: "Deep Cuts", description: "Explore the altcoin universe" },
 } as const;
 export type Mode = keyof typeof MODES;
 
