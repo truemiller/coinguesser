@@ -29,7 +29,7 @@ export const Playing = () => {
         {currentOptions.map((coin, i) => (
           <button
             key={coin?.logoSrc}
-            className={"answer " + (i % 2 === 0 ? "ml-auto" : "mr-right")}
+            className={`answer ${i % 2 === 0 ? "ml-auto" : "mr-right"}`}
             onClick={() => handleGuess(coin!)}
           >
             <span className="max-w-[200px] truncate">{coin!.name}</span>

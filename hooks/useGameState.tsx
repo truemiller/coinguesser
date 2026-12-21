@@ -11,7 +11,6 @@ export const useGame = () => {
   const {
     score,
     setScore,
-    answers,
     currentCoin,
     gameState,
     setAnswers,

@@ -8,16 +8,18 @@ Select the correct ones to earn points!
 
 ## Installation
 
-**Development**
+From the monorepo root, install dependencies with the Bun version pinned in the root `package.json`:
+
 ```bash
-pnpm install
-pnpm dev
+bun install --frozen-lockfile
+bun run --filter coinguesser dev
 ```
 
-**Production**
-```
-pnpm install
-pnpm start
+Build and start the app from this directory:
+
+```bash
+bun run build
+bun run start
 ```
 
 ## Stack
