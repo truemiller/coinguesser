@@ -25,3 +25,93 @@ button {
 button.answer {
   @apply text-lg md:text-xl tracking-tight font-normal px-4 py-2 drop-shadow-sm overflow-hidden truncate bg-black/50 rounded-md max-w-[200px] md:max-w-[300px] w-full hover:ring-2 ring-orange-500;
 }
+
+.site-footer {
+  @apply border-t border-white/15 px-4 py-8 text-center text-sm text-white/70;
+}
+
+.site-footer nav {
+  @apply flex flex-wrap justify-center gap-x-6 gap-y-2;
+}
+
+.site-footer p {
+  @apply mx-auto mt-4 max-w-2xl text-sm;
+}
+
+.site-footer a,
+.legal-page a {
+  @apply text-orange-300 underline underline-offset-4;
+}
+
+.legal-page {
+  @apply mx-auto max-w-3xl px-6 py-12;
+}
+
+.legal-page h1 {
+  @apply mb-6 text-4xl;
+}
+
+.legal-page h2 {
+  @apply mb-3 mt-8 text-2xl font-bold;
+}
+
+.legal-page p {
+  @apply mb-4 text-base leading-7 text-white/85;
+}
+
+.content-page {
+  @apply mx-auto max-w-5xl px-5 py-12;
+}
+
+.page-heading {
+  @apply mx-auto mb-8 max-w-3xl text-center;
+}
+
+.page-heading h1 {
+  @apply mb-4 text-4xl font-black sm:text-5xl;
+}
+
+.page-heading p {
+  @apply text-lg leading-8 text-white/80;
+}
+
+.page-heading .eyebrow {
+  @apply mb-3 text-sm font-bold uppercase tracking-widest text-orange-300;
+}
+
+.game-panel {
+  @apply mx-auto flex min-h-72 max-w-2xl items-center justify-center rounded-2xl border border-white/15 bg-white/5 p-6;
+}
+
+.content-section {
+  @apply mx-auto mt-12 max-w-3xl;
+}
+
+.content-section h2 {
+  @apply mb-4 mt-8 text-2xl font-bold;
+}
+
+.content-section p,
+.content-section li {
+  @apply mb-4 text-base leading-7 text-white/85;
+}
+
+.content-section ol {
+  @apply mb-4 list-decimal pl-6;
+}
+
+.content-section a {
+  @apply text-orange-300 underline underline-offset-4;
+}
+
+.link-grid {
+  @apply grid gap-4 sm:grid-cols-2;
+}
+
+.link-card {
+  @apply flex flex-col gap-2 rounded-xl border border-white/15 bg-white/5 p-5 no-underline transition-colors hover:border-orange-300;
+}
+
+.link-card span {
+  @apply text-base leading-6 text-white/75;
+}

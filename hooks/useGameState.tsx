@@ -2,96 +2,86 @@
 import { useContext, useMemo } from "react";
 
 import { GameState, GameStateContext } from "@/context/GameStateProvider";
-import { type Coin, COINS } from "@/data/coins";
+import { COINS, type Coin } from "@/data/coins";
 
-const getRandomCoin = (coinList = COINS) =>
-  coinList[Math.floor(Math.random() * coinList.length)];
+const getRandomCoin = (coinList = COINS) => coinList[Math.floor(Math.random() * coinList.length)];
 
-export const useGame = () => {
-  const {
-    score,
-    setScore,
-    currentCoin,
-    gameState,
-    setAnswers,
-    setCurrentCoin,
-    setGameState,
-    currentIncorrectCoins,
-    setCurrentIncorrectCoins,
-  } = useContext(GameStateContext);
+export const useGame = (coinList: Coin[] = COINS) => {
+	const {
+		score,
+		setScore,
+		currentCoin,
+		gameState,
+		setAnswers,
+		setCurrentCoin,
+		setGameState,
+		currentIncorrectCoins,
+		setCurrentIncorrectCoins,
+	} = useContext(GameStateContext);
 
-  /**
-   * Start the game
-   */
-  const start = () => {
-    setGameState(GameState.Playing);
-    next();
-  };
+	/**
+	 * Start the game
+	 */
+	const start = () => {
+		setGameState(GameState.Playing);
+		next();
+	};
 
-  /**
-   * Handle the user's guess
-   * @param coin The coin that the user guessed
-   */
-  const guess = (coin: Coin) => {
-    const correct = coin.logoSrc === currentCoin?.logoSrc;
+	/**
+	 * Handle the user's guess
+	 * @param coin The coin that the user guessed
+	 */
+	const guess = (coin: Coin) => {
+		const correct = coin.logoSrc === currentCoin?.logoSrc;
 
-    if (correct) {
-      setScore((prev) => prev + 1);
-    }
+		if (correct) {
+			setScore((prev) => prev + 1);
+		}
 
-    setAnswers((prev) => [
-      ...prev,
-      { coin: currentCoin!, guessed: coin, correct },
-    ]);
+		setAnswers((prev) => [...prev, { coin: currentCoin!, correct, guessed: coin }]);
 
-    return correct;
-  };
+		return correct;
+	};
 
-  const currentOptions = useMemo(
-    () =>
-      [currentCoin, ...currentIncorrectCoins].sort((a, b) =>
-        a!.name.localeCompare(b!.name),
-      ),
-    [currentCoin, currentIncorrectCoins],
-  );
+	const currentOptions = useMemo(
+		() => [currentCoin, ...currentIncorrectCoins].sort((a, b) => a!.name.localeCompare(b!.name)),
+		[currentCoin, currentIncorrectCoins],
+	);
 
-  const next = () => {
-    // Get a random coin, the correct coin
-    const randomCoin = getRandomCoin();
-    setCurrentCoin(randomCoin);
+	const next = () => {
+		// Get a random coin, the correct coin
+		const randomCoin = getRandomCoin(coinList);
+		setCurrentCoin(randomCoin);
 
-    // Get 3 other coins that are incorrect
-    const incorrectCoins: Coin[] = [];
+		// Get 3 other coins that are incorrect
+		const incorrectCoins: Coin[] = [];
 
-    while (incorrectCoins.length < 3) {
-      const coin = getRandomCoin();
-      if (
-        coin !== randomCoin &&
-        !incorrectCoins.find((x) => x.logoSrc === coin.logoSrc)
-      ) {
-        incorrectCoins.push(coin);
-      }
-    }
+		while (incorrectCoins.length < 3) {
+			const coin = getRandomCoin(coinList);
+			if (coin !== randomCoin && !incorrectCoins.find((x) => x.logoSrc === coin.logoSrc)) {
+				incorrectCoins.push(coin);
+			}
+		}
 
-    setCurrentIncorrectCoins(incorrectCoins);
-  };
+		setCurrentIncorrectCoins(incorrectCoins);
+	};
 
-  const reset = () => {
-    setScore(0);
-    setAnswers([]);
-    setCurrentCoin(undefined);
-    setCurrentIncorrectCoins([]);
-    setGameState(GameState.WaitingToStart);
-  };
+	const reset = () => {
+		setScore(0);
+		setAnswers([]);
+		setCurrentCoin(undefined);
+		setCurrentIncorrectCoins([]);
+		setGameState(GameState.WaitingToStart);
+	};
 
-  return {
-    gameState,
-    score,
-    currentCoin,
-    currentOptions,
-    start,
-    guess,
-    next,
-    reset,
-  };
+	return {
+		currentCoin,
+		currentOptions,
+		gameState,
+		guess,
+		next,
+		reset,
+		score,
+		start,
+	};
 };

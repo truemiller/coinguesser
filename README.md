@@ -30,3 +30,10 @@ bun run start
 ## Notes
 
 Image sources and project metadata scraped from [CoinMarketCap](https://coinmarketcap.com) 
+
+## Content maintenance
+
+Review the curated quiz lists and guide examples against current project sources when updating them.
+Check names, symbols, logos and source links, and record a review date only after verifying the content.
+The bundled coin list is not a live market ranking. Quiz content is for entertainment and must not be
+used to verify an asset.
